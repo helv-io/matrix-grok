@@ -82,6 +82,7 @@ From the JSON response, copy `access_token` into `account.access_token` and `dev
 | `webhook.authorization_bearer` | Also send `Authorization: Bearer <secret>`. Default `false` |
 | `callback.bind` | Default `0.0.0.0:29400` |
 | `callback.secret` | HMAC secret the caller must use |
+| `context.secret` | HMAC secret for `GET /context`. `replace-me` keeps the endpoint off |
 | `rooms.allow` | Room ids. Empty means every joined room |
 | `encryption.enabled` | Default `true`. `false` turns Olm off |
 | `encryption.store_path` | Directory inside the data dir. Default `crypto` |
@@ -115,6 +116,67 @@ Inbound `POST /callback` uses the same signature header and `callback.secret`. A
 The bridge posts `text` (trigger token removed) as `m.room.message` / `m.text`, with an HTML `formatted_body`, and an `m.relates_to` of type `m.thread` pointing at `thread_root`. `is_falling_back` is true and `m.in_reply_to` points at `event_id`, so clients without threads still show a reply. HTTP 200 means the event was sent. HTTP 503 means sync is not ready yet. `GET /health` has no auth: 200 when synced, 503 before that.
 
 Point the webhook's callback at `https://matrix-grok.example.com/callback` (Traefik) or `http://matrix-grok:29400/callback` on the Docker network.
+
+## Room context
+
+The webhook body already carries `room_id` and `event_id`, so the receiver knows which room and which message triggered the call. When it needs more of the conversation it can read that room's recent history from the bridge:
+
+```text
+GET /context?room_id=!room:example.com&limit=50
+X-Hub-Signature-256: sha256=<hex>
+```
+
+The bridge fetches the last `limit` messages of the room with its own Matrix session, decrypts them with the keys in its crypto store, and returns them oldest first:
+
+```json
+{
+  "room_id": "!room:example.com",
+  "messages": [
+    {
+      "event_id": "$abc",
+      "sender": "@user:example.com",
+      "timestamp": 1764691200000,
+      "time": "2026-12-02T16:00:00Z",
+      "body": "hello",
+      "thread_root": null
+    }
+  ],
+  "undecryptable": 2
+}
+```
+
+- `timestamp` is `origin_server_ts` in milliseconds. `time` is the same instant in UTC. `thread_root` is the thread root event id when the message is in a thread.
+- `undecryptable` counts events in the window that the bridge has no session key for. They are left out of `messages`. Only message events are returned, so the list can be shorter than `limit`.
+- `limit` defaults to 50 and is capped at 200. A value below 1 or not an integer is HTTP 400.
+
+The endpoint is off until `context.secret` is set to something other than `replace-me`. Use a different secret than `callback.secret`, because this one lets the caller read your messages. Then every request needs the header above, computed with that secret over this exact text, with no trailing newline:
+
+```text
+<room_id>\n<limit>
+```
+
+`<limit>` is the `limit` value as you send it, or empty when you leave it out. The text is built from the decoded values, not the URL, so it does not matter how the client percent-encodes `!` and `:`.
+
+```bash
+ROOM='!room:example.com'
+LIMIT=50
+SIG=$(printf '%s\n%s' "$ROOM" "$LIMIT" | openssl dgst -sha256 -hmac "$CONTEXT_SECRET" | sed 's/^.* //')
+curl -sS -G "https://matrix-grok.example.com/context" \
+  --data-urlencode "room_id=$ROOM" --data-urlencode "limit=$LIMIT" \
+  -H "X-Hub-Signature-256: sha256=$SIG"
+```
+
+| Status | Meaning |
+| --- | --- |
+| 200 | History returned |
+| 400 | `room_id` missing, or `limit` not a positive integer |
+| 401 | Missing or wrong signature |
+| 403 | The room is not in `rooms.allow`, or the account is not in it |
+| 404 | The room does not exist, or the endpoint is off |
+| 502 | The homeserver request failed |
+| 503 | Sync is not ready yet |
+
+A signed request can be replayed, so serve this behind TLS and keep the secret private.
 
 ## Data directory
 

@@ -64,6 +64,15 @@ callback:
     # this secret. A mismatch is HTTP 401.
     secret: replace-me
 
+# Optional read endpoint: GET /context?room_id=!room:example.com&limit=50
+# returns the last messages of a room, decrypted, oldest first. Limit is 1 to
+# 200 (default 50). The caller sends X-Hub-Signature-256 over the raw query
+# string (everything after the "?"), using this secret. A mismatch is HTTP 401.
+# Leave replace-me to keep the endpoint off. Use a different secret than the
+# callback: this one can read your messages.
+context:
+    secret: replace-me
+
 # Optional room filter. An empty list means every room this account is in.
 rooms:
     allow: []

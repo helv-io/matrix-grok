@@ -32,11 +32,17 @@ async def run(config: AppConfig) -> None:
             session=session,
         )
         bridge = MatrixBridge(config, client, webhook, started_ms=now_ms())
+        context_secret = config.context.secret if config.context_enabled else ""
+        if not context_secret:
+            log.info("GET /context is off (context.secret is not set)")
         app = create_app(
             secret=config.callback.secret,
             trigger_token=config.trigger.token,
             ready=bridge.ready.is_set,
             reply=bridge.reply,
+            context_secret=context_secret,
+            context=bridge.context,
+            allowed_rooms=frozenset(config.rooms.allow),
         )
         runner = web.AppRunner(app)
         await runner.setup()

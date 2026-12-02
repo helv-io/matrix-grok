@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matrix-grok"
+version = "0.1.0"
+description = "Personal Matrix bridge that relays one user's trigger messages to a webhook"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "matrix-grok contributors" }]
+dependencies = [
+  "matrix-nio[e2e]>=0.26.0,<0.27",
+  "PyYAML>=6.0",
+]
+
+[project.scripts]
+matrix-grok = "matrix_grok.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["matrix_grok*"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".agent-checks"]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

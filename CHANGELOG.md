@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format follows Keep a Changelog, and versions follow semantic versioning.
+
+## [0.1.0] - 2026-12-02
+
+First release. One Matrix account, a trigger token, an outbound webhook, and a callback that posts the answer back as that user.
+
+### Added
+
+- Config bootstrap: the first start writes a documented `config.yaml` into the data directory and exits. The next start checks it and syncs.
+- Forwarding only when the sender is `account.user_id` and the body contains `trigger.token` (case-insensitive). The token is removed before the webhook call.
+- Outbound `POST` with the six fields `room_id`, `event_id`, `room_name`, `sender`, `body`, `thread_root`, signed as `X-Hub-Signature-256`. `webhook.authorization_bearer` also sends `Authorization: Bearer`.
+- `POST /callback` checks the same header against `callback.secret` and posts `m.text` in an `m.thread` under `thread_root`, with `is_falling_back` and `m.in_reply_to`.
+- `GET /health` returns 200 after the first successful sync and 503 before that.
+- Encrypted rooms use matrix-nio 0.26 (vodozemac) with a store under the data directory. The account's other devices are marked verified, sends pass `ignore_unverified_devices`, and an event that cannot be decrypted is logged once and skipped.
+- The first sync (no stored token) ignores events from before the process started. A stored sync token is reused on later starts.
+- Docker image `helvio/matrix-grok` for `linux/amd64` and `linux/arm64`, and a compose file that joins an external homeserver network and publishes port 29400.

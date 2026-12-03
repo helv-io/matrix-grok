@@ -21,13 +21,14 @@ Personal Matrix bridge. One user access token, `/sync`, a trigger token, an outb
 - The text that is posted back has the trigger token removed.
 - With no stored sync token, events at or before process start are ignored. A stored token means later starts continue from it.
 - E2EE: vodozemac store in the data dir, `restore_login`, trust the account's other devices, `ignore_unverified_devices=True` on send. An undecryptable `MegolmEvent` logs one warning and is skipped.
+- `GET /context` (room history for the receiver) is read-only, signed with `context.secret` (never `callback.secret`), and off while that secret is a placeholder. The signature is over `room_id`, a newline, and the `limit` as sent, so it does not depend on URL encoding. `limit` is capped at 200. It honors `rooms.allow`. The webhook body keys stay exactly the six in `OUTBOUND_KEYS`; the receiver already gets `room_id` and `event_id` from them.
 - `encryption.enabled: false` does not load the Olm store.
 - `restart: on-failure` in compose. The bootstrap exit is code 0.
 
 ## Layout
 
 ```
-matrix_grok/       # application package
+matrix_grok/       # application package (context.py is the GET /context history fetch)
 tests/
 Dockerfile
 compose.yaml       # ./data:/data, external network, port 29400

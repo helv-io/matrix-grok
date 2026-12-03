@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format follows Keep a Changelog, and versions follow semantic versioning.
 
+## [Unreleased]
+
+## [0.2.0] - 2026-12-03
+
+### Added
+
+- `GET /context?room_id=...&limit=N` returns the last messages of a room, decrypted, oldest first, with `event_id`, `sender`, `timestamp`, `time`, `body`, and `thread_root`, plus a count of events the bridge could not decrypt. It uses the bridge's own Matrix session, so the receiver of the webhook can fetch more conversation using the `room_id` it already gets.
+- `context.secret` in `config.yaml`. Requests are signed with `X-Hub-Signature-256` over the room id, a newline, and the `limit` as sent. A bad or missing signature is HTTP 401. The endpoint stays off while the secret is `replace-me`. `rooms.allow` applies. `limit` is capped at 200 (default 50).
+
 ## [0.1.0] - 2026-12-02
 
 First release. One Matrix account, a trigger token, an outbound webhook, and a callback that posts the answer back as that user.

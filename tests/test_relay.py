@@ -45,6 +45,13 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(payload["thread_root"], "$e1")
         self.assertEqual(payload["room_name"], "Room")
 
+    def test_payload_carries_room_id_and_the_triggering_event_id(self) -> None:
+        payload = _eval(_incoming(room_id="!ctx:example.com", event_id="$trigger"))
+        assert payload is not None
+        self.assertEqual(payload["room_id"], "!ctx:example.com")
+        self.assertEqual(payload["event_id"], "$trigger")
+        self.assertEqual(payload["body"], "hello")
+
     def test_existing_thread_is_kept(self) -> None:
         incoming = _incoming(
             relates={"rel_type": "m.thread", "event_id": "$root"},

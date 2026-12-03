@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 
 from matrix_grok.messages import outbound_payload
@@ -48,6 +49,13 @@ class WebhookHeadersTest(unittest.TestCase):
         client = WebhookClient("http://localhost/hook", SECRET, bearer=False, session=None)  # type: ignore[arg-type]
         body, _headers = client.build(_payload())
         self.assertIn(b'"thread_root":"$e"', body)
+
+    def test_signed_body_has_room_id_and_event_id_for_context_lookups(self) -> None:
+        client = WebhookClient("http://localhost/hook", SECRET, bearer=False, session=None)  # type: ignore[arg-type]
+        body, _headers = client.build(_payload())
+        sent = json.loads(body)
+        self.assertEqual(sent["room_id"], "!r:example.com")
+        self.assertEqual(sent["event_id"], "$e")
         self.assertNotIn(b" ", body)
 
 

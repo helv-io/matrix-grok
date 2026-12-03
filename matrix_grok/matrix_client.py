@@ -17,6 +17,7 @@ from nio import (
 )
 
 from matrix_grok.config import AppConfig
+from matrix_grok.context import fetch_context
 from matrix_grok.dedupe import EventDedupe
 from matrix_grok.e2ee import (
     IGNORE_UNVERIFIED_DEVICES,
@@ -260,6 +261,9 @@ class MatrixBridge:
             thread_root,
             event_id,
         )
+
+    async def context(self, room_id: str, limit: int) -> dict[str, Any]:
+        return await fetch_context(self.client, room_id, limit)
 
     def _spawn(self, coro: Any) -> None:
         task = asyncio.create_task(coro)

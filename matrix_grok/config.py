@@ -47,6 +47,11 @@ class CallbackConfig:
 
 
 @dataclass
+class ContextConfig:
+    secret: str = "replace-me"
+
+
+@dataclass
 class RoomsConfig:
     allow: list[str] = field(default_factory=list)
 
@@ -69,6 +74,7 @@ class AppConfig:
     trigger: TriggerConfig = field(default_factory=TriggerConfig)
     webhook: WebhookConfig = field(default_factory=WebhookConfig)
     callback: CallbackConfig = field(default_factory=CallbackConfig)
+    context: ContextConfig = field(default_factory=ContextConfig)
     rooms: RoomsConfig = field(default_factory=RoomsConfig)
     encryption: EncryptionConfig = field(default_factory=EncryptionConfig)
     logging: LoggingConfig = field(default_factory=LoggingConfig)
@@ -89,6 +95,11 @@ class AppConfig:
     @property
     def pickle_key_path(self) -> Path:
         return self.store_path / "pickle.key"
+
+    @property
+    def context_enabled(self) -> bool:
+        """GET /context is served only with a real secret. A placeholder keeps it off."""
+        return not _placeholder(self.context.secret)
 
     @property
     def callback_host(self) -> str:
@@ -195,6 +206,9 @@ def parse_config_dict(raw: dict[str, Any] | None) -> AppConfig:
     callback.bind = (callback.bind or "").strip() or "0.0.0.0:29400"
     callback.secret = callback.secret or ""
 
+    context = _merge(ContextConfig, raw.get("context"))
+    context.secret = context.secret or ""
+
     rooms = _merge(RoomsConfig, raw.get("rooms"))
     rooms.allow = _as_str_list((raw.get("rooms") or {}).get("allow"), "rooms.allow")
 
@@ -222,6 +236,7 @@ def parse_config_dict(raw: dict[str, Any] | None) -> AppConfig:
         trigger=trigger,
         webhook=webhook,
         callback=callback,
+        context=context,
         rooms=rooms,
         encryption=encryption,
         logging=logging_cfg,

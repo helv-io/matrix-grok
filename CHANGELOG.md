@@ -6,6 +6,8 @@ The format follows Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
 ### Added
 
 - `GET /context?room_id=...&limit=N` returns the last messages of a room, decrypted, oldest first, with `event_id`, `sender`, `timestamp`, `time`, `body`, and `thread_root`, plus a count of events the bridge could not decrypt. It uses the bridge's own Matrix session, so the receiver of the webhook can fetch more conversation using the `room_id` it already gets.

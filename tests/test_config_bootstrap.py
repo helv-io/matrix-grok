@@ -24,7 +24,7 @@ def _ready_text(text: str) -> str:
 class BootstrapTest(unittest.TestCase):
     def test_names_and_version(self) -> None:
         self.assertEqual(__app_name__, "matrix-grok")
-        self.assertEqual(__version__, "0.1.0")
+        self.assertEqual(__version__, "0.2.0")
 
     def test_default_text_uses_placeholders(self) -> None:
         self.assertIn("homeserver:", DEFAULT_CONFIG_YAML)

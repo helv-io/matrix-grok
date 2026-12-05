@@ -14,7 +14,7 @@ from matrix_grok.default_config import DEFAULT_CONFIG_YAML
 def _ready_text(text: str) -> str:
     text = text.replace("https://synapse.example.com", "http://synapse:8008")
     text = text.replace("@user:example.com", "@user:myserver.test")
-    text = text.replace("https://grok-bot.example.com/webhook", "http://grok-bot:8080/hook")
+    text = text.replace("https://agent.example.com/webhook", "http://agent:8080/hook")
     text = text.replace("access_token: replace-me", "access_token: token-value")
     text = text.replace("secret: replace-me", "secret: webhook-secret", 1)
     text = text.replace("secret: replace-me", "secret: callback-secret", 1)
@@ -29,6 +29,9 @@ class BootstrapTest(unittest.TestCase):
     def test_default_text_uses_placeholders(self) -> None:
         self.assertIn("homeserver:", DEFAULT_CONFIG_YAML)
         self.assertIn("https://synapse.example.com", DEFAULT_CONFIG_YAML)
+        self.assertIn("https://agent.example.com/webhook", DEFAULT_CONFIG_YAML)
+        self.assertIn("a newline, and the limit as sent", DEFAULT_CONFIG_YAML)
+        self.assertNotIn("raw query", DEFAULT_CONFIG_YAML)
         self.assertIn("@user:example.com", DEFAULT_CONFIG_YAML)
         self.assertIn('token: "@grok"', DEFAULT_CONFIG_YAML)
         self.assertIn("X-Hub-Signature-256", DEFAULT_CONFIG_YAML)

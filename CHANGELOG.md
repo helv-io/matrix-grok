@@ -6,6 +6,18 @@ The format follows Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- The same image tags are published to `ghcr.io/helv-io/matrix-grok` and to Docker Hub. `:latest` still moves only from the default branch. A version tag publishes `X.Y.Z` to both registries.
+
+### Changed
+
+- Docs describe each instance as the operator's configured Matrix account: that account is the only trigger, and replies are posted as that account.
+- `LICENSE` copyright holder is Helvio Pedreschi. The license stays MIT.
+- Examples, comments, and Compose use generic placeholders. The image name comes from `MATRIX_GROK_IMAGE` and defaults to a local build tagged `matrix-grok:local`.
+- The generated `config.yaml` describes the `GET /context` signature as the room id, a newline, and the limit as sent.
+- `.gitignore` and `.dockerignore` cover the crypto store, sqlite files, token files, `config.yaml`, and `.env` outside `data/` as well as inside it.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
@@ -26,4 +38,4 @@ First release. One Matrix account, a trigger token, an outbound webhook, and a c
 - `GET /health` returns 200 after the first successful sync and 503 before that.
 - Encrypted rooms use matrix-nio 0.26 (vodozemac) with a store under the data directory. The account's other devices are marked verified, sends pass `ignore_unverified_devices`, and an event that cannot be decrypted is logged once and skipped.
 - The first sync (no stored token) ignores events from before the process started. A stored sync token is reused on later starts.
-- Docker image `helvio/matrix-grok` for `linux/amd64` and `linux/arm64`, and a compose file that joins an external homeserver network and publishes port 29400.
+- Docker image for `linux/amd64` and `linux/arm64`, published as `docker.io/<DOCKERHUB_USERNAME>/matrix-grok`, and a compose file that joins an external homeserver network and publishes port 29400.

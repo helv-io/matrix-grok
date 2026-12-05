@@ -25,9 +25,10 @@ homeserver:
     # for example http://synapse:8008. From outside Docker use https://.
     address: https://synapse.example.com
 
-# The one Matrix account this process logs in as.
-# Create a dedicated device for the bridge. Do not paste the access token
-# from your daily client: the bridge uploads its own encryption keys for
+# The operator's Matrix account. This process logs in as this user and
+# posts replies as this user. Only messages from this user id are forwarded.
+# Create a dedicated device for the bridge. Do not paste an access token
+# from another client: the bridge uploads its own encryption keys for
 # this device and would replace that client's keys.
 account:
     # Full MXID.
@@ -35,20 +36,20 @@ account:
     # Access token from POST /_matrix/client/v3/login (or an equivalent).
     access_token: replace-me
     # Device id that owns the token. Leave empty to use the id the
-    # homeserver reports for the token (whoami). Set it when you created
-    # the device yourself, for example MATRIXGROK.
+    # homeserver reports for the token (whoami). Set it when the device
+    # was created for this bridge, for example MATRIXGROK.
     device_id: ""
 
-# Which of your own messages to forward.
+# Which messages from this account to forward.
 trigger:
     # Case-insensitive. The token must not be glued to a longer word.
     # Replies posted by the bridge have this token removed so they cannot
     # trigger another round.
     token: "@grok"
 
-# Outbound call: the bridge POSTs here when you send the trigger.
+# Outbound call: the bridge POSTs here when a message contains the trigger.
 webhook:
-    url: https://grok-bot.example.com/webhook
+    url: https://agent.example.com/webhook
     # HMAC-SHA256 secret. The raw JSON body is signed. Header:
     #   X-Hub-Signature-256: sha256=<hex>
     secret: replace-me
@@ -66,10 +67,11 @@ callback:
 
 # Optional read endpoint: GET /context?room_id=!room:example.com&limit=50
 # returns the last messages of a room, decrypted, oldest first. Limit is 1 to
-# 200 (default 50). The caller sends X-Hub-Signature-256 over the raw query
-# string (everything after the "?"), using this secret. A mismatch is HTTP 401.
+# 200 (default 50). The caller sends X-Hub-Signature-256 over the room id,
+# a newline, and the limit as sent (empty when omitted), using this secret.
+# A mismatch is HTTP 401. The signed text is the decoded values, not the URL.
 # Leave replace-me to keep the endpoint off. Use a different secret than the
-# callback: this one can read your messages.
+# callback: this one can read room history.
 context:
     secret: replace-me
 

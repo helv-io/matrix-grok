@@ -35,7 +35,7 @@ class TriggerConfig:
 
 @dataclass
 class WebhookConfig:
-    url: str = "https://grok-bot.example.com/webhook"
+    url: str = "https://agent.example.com/webhook"
     secret: str = "replace-me"
     authorization_bearer: bool = False
 

@@ -1,14 +1,14 @@
-# Build multi-arch images and publish to Docker Hub (helvio/*).
+# Build multi-arch images and publish the same tags to Docker Hub and GHCR.
 #
-# Required repository configuration:
+# Docker Hub:
+#   Variables: DOCKERHUB_USERNAME
+#   Secrets:   DOCKERHUB_TOKEN (access token, not a password)
+#   Image:     docker.io/<DOCKERHUB_USERNAME>/matrix-grok
 #
-#   Variables (Settings > Secrets and variables > Actions > Variables):
-#     DOCKERHUB_USERNAME   Docker Hub username (e.g. helvio)
+# GHCR uses the built-in GITHUB_TOKEN. The job has packages: write.
+# Image: ghcr.io/helv-io/matrix-grok (ghcr.io/<owner>/<repo>).
+# The first push creates the package. Set its visibility in Packages.
 #
-#   Secrets (Settings > Secrets and variables > Actions > Secrets):
-#     DOCKERHUB_TOKEN      Docker Hub access token (not password)
-#
-# Image: docker.io/<DOCKERHUB_USERNAME>/matrix-grok
 # Platforms: linux/amd64, linux/arm64
 
 name: Docker
@@ -74,7 +74,9 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ steps.hub.outputs.image }}
+          images: |
+            ${{ steps.hub.outputs.image }}
+            ghcr.io/${{ github.repository }}
           # latest=auto (the default) also tags :latest for every semver
           # release. Disable it so only the rule below can publish :latest.
           flavor: |
@@ -101,6 +103,14 @@ jobs:
         with:
           username: ${{ steps.hub.outputs.username }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push
         uses: docker/build-push-action@v7

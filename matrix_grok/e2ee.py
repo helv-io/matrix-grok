@@ -16,8 +16,8 @@ Sends pass ``ignore_unverified_devices=True``. nio otherwise refuses to share
 a group session when any device in the room is unverified, which is the
 normal state for a fresh device that has not done interactive verification.
 The flag still encrypts to those devices and marks them ignored for the
-session. The account's own other devices are marked verified locally so the
-user's daily client is not treated as untrusted.
+session. The account's own other devices are marked verified locally so
+those clients are not treated as untrusted.
 """
 
 from __future__ import annotations

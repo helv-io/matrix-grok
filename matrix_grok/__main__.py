@@ -14,7 +14,7 @@ from matrix_grok.config import load_config
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog=__app_name__,
-        description="Relay your own Matrix trigger messages to a webhook and post the reply back.",
+        description="Forward trigger messages to a webhook and post the reply back.",
     )
     parser.add_argument(
         "-c",

@@ -26,7 +26,7 @@ def _payload() -> dict[str, str]:
 class WebhookHeadersTest(unittest.TestCase):
     def test_signature_and_content_type_without_bearer(self) -> None:
         client = WebhookClient(
-            "https://grok-bot.example.com/webhook",
+            "https://agent.example.com/webhook",
             SECRET,
             bearer=False,
             session=None,  # type: ignore[arg-type]

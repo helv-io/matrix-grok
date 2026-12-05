@@ -1,27 +1,30 @@
 # matrix-grok
 
-Matrix user client. It syncs one account, forwards messages that contain a
-trigger token to an HTTP webhook, and posts a signed callback back into the
-same room as that account.
+Runs as the operator's Matrix account. When that account mentions the
+trigger, the bridge relays the text to the configured webhook and posts
+the reply in the same room as that account.
 
-Not an application service. No registration file.
+Not an application service. No registration file. Nothing in the program
+names a user. Each instance uses the account in its own config.
 
 ## Flow
 
-1. Log in with `account.access_token` and call `/sync`.
-2. Forward a message only when the sender is `account.user_id`, the room
+1. Log in as `account.user_id` with `account.access_token` and call `/sync`.
+2. Forward a message only when the sender is that same user id, the room
    is allowed, and the body contains `trigger.token`.
 3. Remove the token. `POST` the remaining text to `webhook.url`.
 4. The receiver `POST`s the answer to `/callback`.
-5. Send that text as `m.room.message` / `m.text` in an `m.thread`.
+5. Post that text as the configured account: `m.room.message` / `m.text`
+   in an `m.thread`.
 
 The posted text has the trigger removed, so it does not start another round.
 With no stored sync token, events at or before process start are ignored.
 A stored token continues from that point, including messages sent while the
 process was stopped.
 
-The allowed sender is `account.user_id`. There is no sender built into the
-program.
+The trigger gate is `account.user_id`, the account the process is logged
+in as. Replies use that account's token, so they are sent as the operator.
+There is no sender built into the program.
 
 ## Configuration
 
@@ -32,7 +35,7 @@ and exits 0. The next start checks the file and syncs. Placeholders use
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `homeserver.address` | `https://synapse.example.com` | Client-Server API base URL |
-| `account.user_id` | `@user:example.com` | MXID that may trigger a forward |
+| `account.user_id` | `@user:example.com` | The operator's MXID. Login, trigger, and replies all use this account |
 | `account.access_token` | `replace-me` | Token for a dedicated device |
 | `account.device_id` | empty | Device that owns the token. Empty uses `whoami` |
 | `trigger.token` | `@grok` | Case-insensitive, and not part of a longer word |
@@ -200,9 +203,10 @@ Port `29400` is published on the host and on the Docker network
 (`http://matrix-grok:29400`). `compose.yaml` has a commented Traefik
 example for `matrix-grok.example.com`.
 
-Create a dedicated device and put its token in `account.access_token`.
-Do not reuse a token from another client. The bridge uploads keys for
-the device that owns the token.
+The process does not store a password. Create a dedicated device for the
+operator's account and put its token in `account.access_token`. Do not
+reuse a token from another client. The bridge uploads keys for the device
+that owns the token, then sends as that user.
 
 ```bash
 curl -sS -X POST "https://matrix.example.com/_matrix/client/v3/login" \
@@ -263,8 +267,9 @@ python -m matrix_grok -c /path/to/config.yaml
 
 - Check `X-Hub-Signature-256` on the webhook body before trusting it.
 - `/callback` and `/context` reject a bad signature with HTTP 401.
-- Only `account.user_id` can trigger a forward. `rooms.allow` limits
-  rooms for both forwarding and `/context`.
+- Only the configured account can trigger a forward. Replies are posted
+  with that account's access token. `rooms.allow` limits rooms for both
+  forwarding and `/context`.
 - Use a different `context.secret` from `callback.secret`. The context
   key can read room history.
 - Signatures do not expire. Put the public listener behind TLS.

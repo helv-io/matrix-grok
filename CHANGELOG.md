@@ -12,6 +12,8 @@ The format follows Keep a Changelog, and versions follow semantic versioning.
 
 ### Changed
 
+- Docs describe each instance as the operator's configured Matrix account: that account is the only trigger, and replies are posted as that account.
+- `LICENSE` copyright holder is Helvio Pedreschi. The license stays MIT.
 - Examples, comments, and Compose use generic placeholders. The image name comes from `MATRIX_GROK_IMAGE` and defaults to a local build tagged `matrix-grok:local`.
 - The generated `config.yaml` describes the `GET /context` signature as the room id, a newline, and the limit as sent.
 - `.gitignore` and `.dockerignore` cover the crypto store, sqlite files, token files, `config.yaml`, and `.env` outside `data/` as well as inside it.

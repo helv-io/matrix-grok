@@ -5,12 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "matrix-grok"
 version = "0.2.0"
-description = "Matrix bridge that forwards trigger messages to a webhook and posts the reply back"
+description = "Runs as the configured Matrix account, relays that account's trigger to a webhook, and posts the reply as that account"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "matrix-grok contributors" }]
 dependencies = [
   "matrix-nio[e2e]>=0.26.0,<0.27",
   "PyYAML>=6.0",

@@ -25,7 +25,8 @@ homeserver:
     # for example http://synapse:8008. From outside Docker use https://.
     address: https://synapse.example.com
 
-# The Matrix account this process logs in as.
+# The operator's Matrix account. This process logs in as this user and
+# posts replies as this user. Only messages from this user id are forwarded.
 # Create a dedicated device for the bridge. Do not paste an access token
 # from another client: the bridge uploads its own encryption keys for
 # this device and would replace that client's keys.

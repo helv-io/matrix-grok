@@ -4,7 +4,7 @@ Handoff for agents working in this repo.
 
 ## Goal
 
-Matrix bridge. One user access token, `/sync`, a trigger token, an outbound webhook, and an inbound callback that posts the answer as that same user.
+Runs as the configured Matrix account. When that account sends the trigger, the bridge calls the webhook and posts the reply as the same account.
 
 ## Package
 

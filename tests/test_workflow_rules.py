@@ -41,6 +41,19 @@ class DockerLatestTagTest(unittest.TestCase):
         self.assertIn("IMAGE_NAME: matrix-grok", self.text)
         self.assertIn("linux/amd64,linux/arm64", self.text)
 
+    def test_ghcr_uses_the_same_tags(self) -> None:
+        self.assertIn("packages: write", self.text)
+        self.assertIn("registry: ghcr.io", self.text)
+        self.assertIn("username: ${{ github.actor }}", self.text)
+        self.assertIn("password: ${{ secrets.GITHUB_TOKEN }}", self.text)
+        self.assertIn("ghcr.io/${{ github.repository }}", self.text)
+        self.assertIn("${{ steps.hub.outputs.image }}", self.text)
+        hub = self.text.index("Log in to Docker Hub")
+        ghcr = self.text.index("Log in to GHCR")
+        build = self.text.index("Build and push")
+        self.assertLess(hub, ghcr)
+        self.assertLess(ghcr, build)
+
 
 if __name__ == "__main__":
     unittest.main()

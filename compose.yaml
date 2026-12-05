@@ -4,7 +4,8 @@
 #   Builds this directory and tags it matrix-grok:local.
 #   MATRIX_GROK_IMAGE overrides the tag, for example
 #   docker.io/example/matrix-grok:latest.
-#   CI publishes docker.io/<DOCKERHUB_USERNAME>/matrix-grok.
+#   CI publishes docker.io/<DOCKERHUB_USERNAME>/matrix-grok
+#   and ghcr.io/helv-io/matrix-grok with the same tags.
 #   `docker compose up --no-build` uses an image that is already present.
 #
 # First start:

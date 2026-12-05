@@ -6,6 +6,10 @@ The format follows Keep a Changelog, and versions follow semantic versioning.
 
 ## [Unreleased]
 
+### Added
+
+- The same image tags are published to `ghcr.io/helv-io/matrix-grok` and to Docker Hub. `:latest` still moves only from the default branch. A version tag publishes `X.Y.Z` to both registries.
+
 ### Changed
 
 - Examples, comments, and Compose use generic placeholders. The image name comes from `MATRIX_GROK_IMAGE` and defaults to a local build tagged `matrix-grok:local`.

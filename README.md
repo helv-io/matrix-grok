@@ -187,11 +187,13 @@ services:
 `restart: on-failure` keeps the first-run exit (code 0, config still a
 placeholder) from looping. A later crash still restarts.
 
-CI builds `linux/amd64` and `linux/arm64` and publishes
-`docker.io/<DOCKERHUB_USERNAME>/matrix-grok`. `:latest` moves only from
-the default branch, not from a version tag. Set `MATRIX_GROK_IMAGE` to
-that name. `docker compose up --no-build` runs an image that is already
-present. The image build copies the package, `README.md`, and `LICENSE`.
+CI builds `linux/amd64` and `linux/arm64` and publishes the same tags to
+`docker.io/<DOCKERHUB_USERNAME>/matrix-grok` and
+`ghcr.io/helv-io/matrix-grok`. `:latest` moves only from the default
+branch, not from a version tag. A `vX.Y.Z` tag publishes `X.Y.Z` to both
+registries. Set `MATRIX_GROK_IMAGE` to either name.
+`docker compose up --no-build` runs an image that is already present.
+The image build copies the package, `README.md`, and `LICENSE`.
 It does not copy `data/`, `config.yaml`, or `.env`.
 
 Port `29400` is published on the host and on the Docker network

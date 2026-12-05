@@ -1,17 +1,20 @@
 # matrix-grok: one Matrix account, a trigger token, a webhook, a callback.
 #
-# Image options:
-#   image: helvio/matrix-grok:latest   # Docker Hub (CI multi-arch)
-#   image: matrix-grok:local && build: .   # local build
+# Image:
+#   Builds this directory and tags it matrix-grok:local.
+#   MATRIX_GROK_IMAGE overrides the tag, for example
+#   docker.io/example/matrix-grok:latest.
+#   CI publishes docker.io/<DOCKERHUB_USERNAME>/matrix-grok.
+#   `docker compose up --no-build` uses an image that is already present.
 #
-# First-time setup:
+# First start:
 #   mkdir -p data
 #   docker compose run --rm matrix-grok
 #   $EDITOR data/config.yaml
 #     homeserver.address:  http://synapse:8008
 #     account.user_id:     "@user:example.com"
 #     account.access_token and both secrets
-#     webhook.url:         http://grok-bot:8080/hook
+#     webhook.url:         http://agent:8080/hook
 #   docker compose up -d
 #
 # The callback listens on 29400. On this network other containers reach it
@@ -21,10 +24,8 @@
 services:
   matrix-grok:
     container_name: matrix-grok
-    image: helvio/matrix-grok:latest
-    # Local build instead of Hub:
-    # image: matrix-grok:local
-    # build: .
+    image: ${MATRIX_GROK_IMAGE:-matrix-grok:local}
+    build: .
     # Exit 0 after writing config must not restart-loop.
     restart: on-failure
     volumes:
@@ -43,8 +44,8 @@ services:
       - "29400:29400"
     # Traefik example. Uncomment and point the host rule at the public name
     # that should reach this container. The router sends that name to the
-    # matrix-grok service on the callback port. TLS uses the resolver you
-    # already configured (rename example-resolver). The entrypoint name must
+    # matrix-grok service on the callback port. TLS uses the resolver already
+    # configured there (rename example-resolver). The entrypoint name must
     # match the one Traefik already uses.
     # labels:
     #   - "traefik.enable=true"
@@ -61,6 +62,6 @@ services:
 networks:
   homeserver:
     external: true
-    # Rename this to the Docker network your homeserver container is already on,
+    # Rename this to the Docker network the homeserver container is already on,
     # so the bridge can reach it by its internal name (for example http://synapse:8008).
     name: homeserver

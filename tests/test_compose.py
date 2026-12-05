@@ -31,6 +31,10 @@ class ComposeTest(unittest.TestCase):
         )
         self.assertIn("tls.certresolver=example-resolver", COMPOSE)
 
+    def test_image_name_is_configurable(self) -> None:
+        self.assertIn("image: ${MATRIX_GROK_IMAGE:-matrix-grok:local}", COMPOSE)
+        self.assertIn("build: .", COMPOSE)
+
     def test_image_healthcheck_port(self) -> None:
         self.assertIn("29400/health", DOCKERFILE)
         self.assertIn("vodozemac", DOCKERFILE)

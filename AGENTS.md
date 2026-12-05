@@ -4,7 +4,7 @@ Handoff for agents working in this repo.
 
 ## Goal
 
-Personal Matrix bridge. One user access token, `/sync`, a trigger token, an outbound webhook, and an inbound callback that posts the answer as that same user.
+Matrix bridge. One user access token, `/sync`, a trigger token, an outbound webhook, and an inbound callback that posts the answer as that same user.
 
 ## Package
 
@@ -44,15 +44,15 @@ CHANGELOG.md
 python -m unittest discover -s tests -v
 ```
 
-Before you push, run `.agent-checks/bin/agent-checks local` (the vendored copy of the shared checks) and the tests above.
+Before a push, run `.agent-checks/bin/agent-checks local` (the vendored copy of the shared checks) and the tests above.
 
 ## Rules and what enforces them
 
-A rule that nothing enforces is a wish. Before you push, run the local checks above.
+A rule that nothing enforces is a wish. Before a push, run the local checks above.
 
 | Rule | Enforced by |
 | --- | --- |
-| Every commit is Helvio Pedreschi <helvio88@gmail.com>, nobody else | git refuses to guess an identity on the box; `identity` check on every push |
+| Every commit uses the name and email in `.agent-checks/checks/identity.py` | git refuses to guess an identity on the box; `identity` check on every push |
 | No em dashes, no marketing words | `voice` check on added lines, whole tree weekly |
 | README and CHANGELOG move with every user-facing change; otherwise `Docs: skip <reason>` in a commit message | `docs` check |
 | No built-in model ids; no house names in shipped code | `model-ids` and `private` checks |
@@ -60,4 +60,4 @@ A rule that nothing enforces is a wish. Before you push, run the local checks ab
 | The tag matches the version in `pyproject.toml` and `matrix_grok/__init__.py` before images are published | `gate` job in `docker.yml` |
 | Workflow files are valid | `actionlint` inside the `agent-checks` job |
 | Tests and ruff pass | `CI` workflow on every branch push |
-| Work on a branch. Never push to the default branch, never open a pull request unless asked | branch protection on the default branch; Helvio or Rook merges |
+| Work on a branch. Never push to the default branch, never open a pull request unless asked | branch protection on the default branch; maintainers merge |

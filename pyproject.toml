@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "matrix-grok"
 version = "0.2.0"
-description = "Personal Matrix bridge that relays one user's trigger messages to a webhook"
+description = "Matrix bridge that forwards trigger messages to a webhook and posts the reply back"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

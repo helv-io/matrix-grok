@@ -7,7 +7,8 @@ require = ["README.md", "CHANGELOG.md"]
 exempt = []
 
 [private]
-patterns = ['helv\.io']
+# Character classes so the denylist does not itself contain the hostname.
+patterns = ['helv[.]io', 'heart[-]of[-]gold', 'yo(?:lo)']
 
 # Every file that repeats the version. The tag must equal both before images are published.
 [[release.version]]

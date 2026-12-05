@@ -9,3 +9,18 @@ tests
 *.egg-info
 dist
 build
+
+# Never bake local credentials or the crypto store into an image.
+config.yaml
+.env
+.env.*
+crypto
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.trusted_devices
+pickle.key
+*.token

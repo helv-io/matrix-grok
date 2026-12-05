@@ -3,8 +3,21 @@ data/*
 !data/.gitkeep
 
 config.yaml
+**/config.yaml
 .env
 .env.*
+!.env.example
+
+# Crypto store and local credentials, including copies outside data/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.trusted_devices
+pickle.key
+*.token
 
 # Python
 .venv/

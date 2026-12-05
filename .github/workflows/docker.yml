@@ -1,9 +1,9 @@
-# Build multi-arch images and publish to Docker Hub (helvio/*).
+# Build multi-arch images and publish to Docker Hub.
 #
 # Required repository configuration:
 #
 #   Variables (Settings > Secrets and variables > Actions > Variables):
-#     DOCKERHUB_USERNAME   Docker Hub username (e.g. helvio)
+#     DOCKERHUB_USERNAME   Docker Hub username
 #
 #   Secrets (Settings > Secrets and variables > Actions > Secrets):
 #     DOCKERHUB_TOKEN      Docker Hub access token (not password)
